@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>каталог персонажів</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            margin: 20px;
+        }
+        #catalog {
+            height: 500px;
+            overflow-y: scroll;
+            border: 1px solid #ccc;
+            padding: 10px;
+            margin-top: 15px;
+        }
+        .card {
+            border: 1px solid #999;
+            padding: 10px;
+            margin-bottom: 10px;
+            width: 250px;
+            display: inline-block;
+            vertical-align: top;
+            margin-right: 10px;
+        }
+        .card img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>каталог персонажів</h2>
+    <button onclick="loadCharacters()">завантажити персонажів</button>
+    <span id="status"></span>
+
+    <div id="catalog"></div>
+
+    <script>
+        const characterIds = ['zhongli', 'ayaka', 'bennett', 'diluc', 'venti', 'raiden'];
+
+        async function loadCharacters() {
+            const catalog = document.getElementById('catalog');
+            const status = document.getElementById('status');
+            
+            status.innerText = ' завантаження';
+            catalog.innerHTML = '';
+
+            for (const id of characterIds) {
+                try {
+                    const response = await fetch('https://jmp.blue' + id);
+                    const data = await response.json();
+
+                    const card = document.createElement('div');
+                    card.className = 'card';
+                    
+                    card.innerHTML = 
+                        '<img src="https://jmp.blue' + id + '/card" alt="' + data.name + '">' +
+                        '<h3>' + data.name + ' (' + data.rarity + '★)</h3>' +
+                        '<p><b>стихія:</b> ' + data.vision + ' | <b>зброя:</b> ' + data.weapon + '</p>' +
+                        '<p>' + data.description + '</p>';
+
+                    catalog.appendChild(card);
+                } catch (e) {
+                    console.log('помилка:', id);
+                }
+            }
+
+            status.innerText = ' готово';
+        }
+
+        window.onload = loadCharacters;
+    </script>
+
+</body>
+</html>
